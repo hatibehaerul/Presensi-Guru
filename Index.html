@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Presensi Guru SRT 74 Tual</title>
+  <script>
+    // 🔹 Lokasi sekolah yang diizinkan
+    const allowedLat = -3.733123; // latitude sekolah
+    const allowedLng = 129.867890; // longitude sekolah
+    const allowedRadius = 50; // radius dalam meter
+
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(checkLocation, showError);
+      } else {
+        alert("Geolocation tidak didukung di browser ini.");
+      }
+    }
+
+    function checkLocation(position) {
+      const userLat = position.coords.latitude;
+      const userLng = position.coords.longitude;
+
+      const distance = getDistanceFromLatLonInMeters(userLat, userLng, allowedLat, allowedLng);
+
+      if (distance <= allowedRadius) {
+        sendForm(userLat, userLng);
+      } else {
+        alert("Anda berada di luar lokasi presensi. Presensi tidak diizinkan.");
+      }
+    }
+
+    // 🔹 Fungsi menghitung jarak antara 2 koordinat (Haversine formula)
+    function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // radius bumi dalam meter
+      const dLat = deg2rad(lat2-lat1);
+      const dLon = deg2rad(lon2-lon1);
+      const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    function deg2rad(deg) {
+      return deg * (Math.PI/180);
+    }
+
+    // 🔹 Kirim data ke Google Form
+    function sendForm(lat, lng) {
+      const formURL = "https://docs.google.com/forms/d/e/1FAIpQLSfkHC8JTQzOECfeWlp-_rpq1lt9eLalKIri3OzihhuAVLeJ8w/formResponse";
+
+      const data = new FormData();
+      data.append("entry.923992780", document.getElementById("guru").value); // Nama guru
+      data.append("entry.1024322546", lat);  // Latitude
+      data.append("entry.1360137774", lng);  // Longitude
+
+      fetch(formURL, { method: "POST", body: data, mode: "no-cors" })
+        .then(() => alert("Presensi berhasil terkirim!"))
+        .catch(err => alert("Gagal mengirim presensi: " + err));
+    }
+
+    function showError(error) {
+      switch(error.code) {
+        case error.PERMISSION_DENIED: alert("Izin lokasi ditolak."); break;
+        case error.POSITION_UNAVAILABLE: alert("Informasi lokasi tidak tersedia."); break;
+        case error.TIMEOUT: alert("Permintaan lokasi melebihi waktu tunggu."); break;
+        default: alert("Terjadi kesalahan saat mengambil lokasi.");
+      }
+    }
+  </script>
+</head>
+<body>
+  <h2>Presensi Guru SRT 74 Tual</h2>
+
+  <label>Pilih Guru:</label><br>
+  <select id="guru">
+    <option value="MARIA KUHUWAEL">MARIA KUHUWAEL</option>
+    <option value="RACHEL MATIARY">RACHEL MATIARY</option>
+    <option value="JULIA LIRANTI WALI">JULIA LIRANTI WALI</option>
+    <option value="CHELSIA V. LESBASSA">CHELSIA V. LESBASSA</option>
+    <option value="RESTI DEFITA SARI">RESTI DEFITA SARI</option>
+    <option value="ORYZA BYAN WASKITO">ORYZA BYAN WASKITO</option>
+    <option value="SELASTRI LABASO">SELASTRI LABASO</option>
+    <option value="AGUS AHMAD FAUZI">AGUS AHMAD FAUZI</option>
+    <option value="MELYANI DEWI HAAN">MELYANI DEWI HAAN</option>
+    <option value="NURCHOLISH M. ABDULLAH">NURCHOLISH M. ABDULLAH</option>
+    <option value="DIAN DJEKLIN LUMATALALE">DIAN DJEKLIN LUMATALALE</option>
+    <option value="KRISANTUS PIUS USIFA">KRISANTUS PIUS USIFA</option>
+    <option value="FARAH AUNTI SHOLIHAH">FARAH AUNTI SHOLIHAH</option>
+    <option value="ELVINA VERONIKA WEE">ELVINA VERONIKA WEE</option>
+  </select>
+  <br><br>
+
+  <button onclick="getLocation()">Kirim Presensi</button>
+</body>
+</html>
